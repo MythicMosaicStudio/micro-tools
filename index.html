@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro Tools | Fantasy Name Generator, Dice Roller & More</title>
+<meta name="description" content="Free online tools for creatives: fantasy name generator, RPG dice roller, color palette extractor, and SVG to PNG converter.">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0d0f14;color:#e0e4ec;min-height:100vh;display:flex;flex-direction:column;line-height:1.6}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#141820}
+::-webkit-scrollbar-thumb{background:#2a3040;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#3a4a5a}
+
+/* ===== HEADER ===== */
+header{background:#141820;border-bottom:1px solid #1e2434;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:700;color:#7c6cf0;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px}
+.logo span{font-size:1.5rem}
+
+/* ===== NAV TABS ===== */
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0;scrollbar-width:none;-ms-overflow-style:none}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{background:transparent;border:none;color:#6b7280;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:500;white-space:nowrap;transition:all .2s;position:relative}
+.nav-btn:hover{color:#c4c8d4;background:#1e2434}
+.nav-btn.active{color:#7c6cf0;background:rgba(124,108,240,0.12)}
+.nav-btn.active::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:#7c6cf0;border-radius:2px}
+
+/* ===== MAIN CONTAINER ===== */
+main{flex:1;max-width:1100px;margin:0 auto;padding:24px 20px 40px;width:100%}
+.tool-panel{display:none;animation:fadeSlideIn .3s ease}
+.tool-panel.active{display:block}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== TOOL HEADERS ===== */
+.tool-header{margin-bottom:24px}
+.tool-header h1{font-size:1.6rem;font-weight:700;color:#f0f2f6;margin-bottom:4px}
+.tool-header p{color:#6b7280;font-size:0.95rem}
+
+/* ===== CARDS ===== */
+.card{background:#141820;border:1px solid #1e2434;border-radius:12px;padding:24px;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:600;color:#c4c8d4;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* ===== FORM ELEMENTS ===== */
+select,.btn,.text-input{font-family:inherit;font-size:0.9rem}
+select,.text-input{background:#0d0f14;border:1px solid #1e2434;border-radius:8px;padding:10px 14px;color:#e0e4ec;width:100%;outline:none;transition:border .2s}
+select:focus,.text-input:focus{border-color:#7c6cf0}
+select{padding-right:32px;cursor:pointer;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+label{display:block;font-size:0.85rem;font-weight:500;color:#9ca3af;margin-bottom:6px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-weight:600;transition:all .2s;font-size:0.9rem}
+.btn-primary{background:#7c6cf0;color:#fff}
+.btn-primary:hover{background:#6a5ce0;transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,108,240,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:#1e2434;color:#c4c8d4}
+.btn-secondary:hover{background:#2a3040;color:#e0e4ec}
+.btn-success{background:#10b981;color:#fff}
+.btn-success:hover{background:#059669;transform:translateY(-1px)}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-sm{padding:6px 14px;font-size:0.8rem}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+
+/* ===== TOOL 1: FANTASY NAME GENERATOR ===== */
+.name-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.name-controls select{flex:1;min-width:160px}
+.name-controls .btn{flex-shrink:0}
+.name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.name-item{background:#0d0f14;border:1px solid #1e2434;border-radius:8px;padding:10px 14px;font-size:0.9rem;display:flex;justify-content:space-between;align-items:center;transition:border .2s}
+.name-item:hover{border-color:#2a3040}
+.name-item .copy-btn{background:transparent;border:none;color:#6b7280;cursor:pointer;padding:4px;border-radius:4px;transition:all .2s;font-size:0.85rem;flex-shrink:0}
+.name-item .copy-btn:hover{color:#7c6cf0;background:rgba(124,108,240,0.1)}
+.name-item .copy-btn.copied{color:#10b981}
+
+/* ===== TOOL 2: DICE ROLLER ===== */
+.dice-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.dice-btn{background:#1e2434;border:1px solid #2a3040;border-radius:8px;padding:8px 16px;cursor:pointer;color:#c4c8d4;font-weight:600;font-size:0.85rem;transition:all .15s;font-family:inherit}
+.dice-btn:hover{background:#2a3040;border-color:#7c6cf0;color:#e0e4ec;transform:translateY(-2px)}
+.dice-btn.rolling{animation:diceShake .3s ease}
+@keyframes diceShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,-2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,2px)}}
+.dice-input-row{display:flex;gap:8px;margin-bottom:16px}
+.dice-input-row .text-input{flex:1;min-width:0}
+.dice-input-row .btn{flex-shrink:0}
+.dice-results{margin-top:12px}
+.dice-result-banner{background:#0d0f14;border:1px solid #1e2434;border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dice-result-banner .roll-label{color:#6b7280;font-size:0.85rem}
+.dice-result-banner .roll-total{font-size:1.5rem;font-weight:700;color:#7c6cf0}
+.dice-individuals{display:flex;flex-wrap:wrap;gap:6px}
+.dice-individual{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#1e2434;border-radius:6px;font-weight:600;font-size:0.85rem;color:#e0e4ec;transition:all .15s}
+.dice-individual.pop{animation:dicePop .3s ease}
+@keyframes dicePop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+.dice-history-toggle{background:transparent;border:none;color:#6b7280;cursor:pointer;font-size:0.85rem;padding:4px 0;margin-top:4px}
+.dice-history-toggle:hover{color:#7c6cf0}
+.dice-history{display:none;margin-top:8px}
+.dice-history.show{display:block}
+.dice-history-item{padding:4px 0;font-size:0.85rem;color:#6b7280;border-bottom:1px solid #1e2434;display:flex;justify-content:space-between}
+.dice-history-item:last-child{border-bottom:none}
+.dice-clear{margin-top:8px}
+
+/* ===== TOOL 3: COLOR PALETTE EXTRACTOR ===== */
+.upload-zone{border:2px dashed #1e2434;border-radius:12px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#0d0f14}
+.upload-zone:hover{border-color:#7c6cf0;background:rgba(124,108,240,0.04)}
+.upload-zone.dragover{border-color:#7c6cf0;background:rgba(124,108,240,0.08);transform:scale(1.01)}
+.upload-zone-icon{font-size:2.5rem;margin-bottom:8px}
+.upload-zone-text{color:#6b7280;font-size:0.95rem}
+.upload-zone-text strong{color:#9ca3af}
+.upload-zone input[type=file]{display:none}
+.palette-preview{display:none;margin-top:20px}
+.palette-preview.show{display:block}
+.palette-image-wrap{max-width:400px;margin:0 auto 20px;border-radius:8px;overflow:hidden;border:1px solid #1e2434}
+.palette-image-wrap img{width:100%;display:block}
+.palette-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.swatch{background:#141820;border:1px solid #1e2434;border-radius:8px;overflow:hidden;transition:transform .2s}
+.swatch:hover{transform:translateY(-2px)}
+.swatch-color{height:60px;width:100%}
+.swatch-info{padding:8px 12px}
+.swatch-hex{font-size:0.85rem;font-weight:600;color:#e0e4ec}
+.swatch-pct{font-size:0.75rem;color:#6b7280}
+.copy-hex-btn{background:transparent;border:none;color:#6b7280;cursor:pointer;font-size:0.75rem;padding:2px 6px;border-radius:4px;float:right}
+.copy-hex-btn:hover{color:#7c6cf0;background:rgba(124,108,240,0.1)}
+
+/* ===== TOOL 4: SVG TO PNG CONVERTER ===== */
+.svg-editor-wrap{display:flex;flex-direction:column;gap:12px}
+.svg-textarea{background:#0d0f14;border:1px solid #1e2434;border-radius:8px;padding:14px;color:#e0e4ec;font-family:'Consolas','Fira Code','Courier New',monospace;font-size:0.85rem;width:100%;min-height:220px;resize:vertical;outline:none;transition:border .2s;line-height:1.5}
+.svg-textarea:focus{border-color:#7c6cf0}
+.svg-upload-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.svg-upload-row label{background:#1e2434;color:#c4c8d4;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:500;transition:all .2s;margin:0}
+.svg-upload-row label:hover{background:#2a3040}
+.svg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.svg-preview-wrap{display:none;margin-top:16px}
+.svg-preview-wrap.show{display:block}
+.svg-preview-box{background:#fff;border-radius:8px;padding:24px;display:flex;align-items:center;justify-content:center;min-height:120px;border:1px solid #1e2434;overflow:auto}
+.svg-preview-box svg{max-width:100%;max-height:300px}
+.svg-preview-box svg *{transition:none}
+.svg-download-info{margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.svg-download-info span{color:#6b7280;font-size:0.85rem}
+
+/* ===== FOOTER ===== */
+footer{background:#141820;border-top:1px solid #1e2434;padding:20px;text-align:center;margin-top:auto}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-banner{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#7c6cf0,#10b981);padding:12px 24px;border-radius:12px;text-decoration:none;color:#fff;font-weight:600;font-size:0.95rem;transition:all .2s;box-shadow:0 4px 20px rgba(124,108,240,0.2)}
+.footer-banner:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(124,108,240,0.35)}
+.footer-banner .icon{font-size:1.2rem}
+.footer-sub{color:#4b5563;font-size:0.8rem;margin-top:10px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+.header-inner{flex-direction:column;height:auto;padding:8px 16px;gap:4px}
+nav{gap:2px;width:100%;justify-content:center}
+.nav-btn{padding:6px 12px;font-size:0.8rem}
+.nav-btn.active::after{bottom:-6px;height:2px;width:16px}
+.tool-header h1{font-size:1.3rem}
+.card{padding:16px}
+.name-grid{grid-template-columns:1fr}
+.dice-presets{gap:4px}
+.dice-btn{padding:6px 12px;font-size:0.8rem}
+.palette-swatches{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.footer-banner{padding:10px 18px;font-size:0.85rem}
+.upload-zone{padding:32px 16px}
+}
+@media(max-width:480px){
+.header-inner{padding:6px 12px}
+.logo{font-size:1.05rem}
+.nav-btn{padding:4px 10px;font-size:0.75rem}
+.card{padding:12px}
+.tool-header h1{font-size:1.1rem}
+.name-controls{flex-direction:column}
+.dice-input-row{flex-direction:column}
+.palette-swatches{grid-template-columns:1fr 1fr}
+}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e2434;color:#e0e4ec;padding:12px 24px;border-radius:10px;font-size:0.9rem;opacity:0;transition:all .3s ease;z-index:200;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,0.4);border:1px solid #2a3040}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:#10b981}
+.toast.error{border-color:#ef4444}
+
+/* ===== SPINNER ===== */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(124,108,240,0.2);border-top-color:#7c6cf0;border-radius:50%;animation:spin .6s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:32px 16px;color:#6b7280}
+.empty-state .icon{font-size:2.5rem;margin-bottom:8px}
+.empty-state p{font-size:0.9rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span>⚡</span> Micro Tools</div>
+    <nav id="navTabs">
+      <button class="nav-btn active" data-tool="names">Fantasy Names</button>
+      <button class="nav-btn" data-tool="dice">Dice Roller</button>
+      <button class="nav-btn" data-tool="colors">Color Palette</button>
+      <button class="nav-btn" data-tool="svg">SVG → PNG</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== TOOL 1: FANTASY NAME GENERATOR ===== -->
+  <section class="tool-panel active" id="tool-names">
+    <div class="tool-header">
+      <h1>🧙 Fantasy Name Generator</h1>
+      <p>Generate random fantasy names for characters, creatures, and places.</p>
+    </div>
+    <div class="card">
+      <div class="name-controls">
+        <div style="flex:1;min-width:160px">
+          <label for="nameCategory">Category</label>
+          <select id="nameCategory">
+            <option value="dragon">🐉 Dragon Names</option>
+            <option value="elf" selected>🧝 Elf Names</option>
+            <option value="dwarf">⛏️ Dwarf Names</option>
+            <option value="tavern">🍺 Tavern Names</option>
+            <option value="spell">✨ Spell Names</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn btn-primary" id="generateNames">🎲 Generate</button>
+        </div>
+      </div>
+      <div id="nameResults" class="name-grid"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" id="copyAllNames">📋 Copy All</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOOL 2: RPG DICE ROLLER ===== -->
+  <section class="tool-panel" id="tool-dice">
+    <div class="tool-header">
+      <h1>🎲 RPG Dice Roller</h1>
+      <p>Roll any combination of D&D dice. Type notation like <code style="background:#1e2434;padding:2px 6px;border-radius:4px;font-size:0.8rem">2d6+3</code> or click preset buttons.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🎯 Quick Dice</div>
+      <div class="dice-presets">
+        <button class="dice-btn" data-roll="1d4">d4</button>
+        <button class="dice-btn" data-roll="1d6">d6</button>
+        <button class="dice-btn" data-roll="1d8">d8</button>
+        <button class="dice-btn" data-roll="1d10">d10</button>
+        <button class="dice-btn" data-roll="1d12">d12</button>
+        <button class="dice-btn" data-roll="1d20">d20</button>
+        <button class="dice-btn" data-roll="1d100">d100</button>
+        <button class="dice-btn" data-roll="2d6">2d6</button>
+        <button class="dice-btn" data-roll="3d6">3d6</button>
+        <button class="dice-btn" data-roll="4d6">4d6</button>
+        <button class="dice-btn" data-roll="2d20">2d20</button>
+        <button class="dice-btn" data-roll="5d10">5d10</button>
+      </div>
+      <div class="card-title" style="margin-top:16px">✏️ Custom Roll</div>
+      <div class="dice-input-row">
+        <input type="text" class="text-input" id="diceInput" placeholder='e.g. 2d6+3, 1d20+5, 3d8-2' spellcheck="false">
+        <button class="btn btn-primary" id="rollCustom">Roll</button>
+      </div>
+      <div id="diceResults" class="dice-results"></div>
+      <div id="diceHistoryToggleWrap" style="display:none">
+        <button class="dice-history-toggle" id="diceHistoryToggle">📜 History (0)</button>
+        <div class="dice-history" id="diceHistory"></div>
+        <button class="btn btn-secondary btn-sm dice-clear" id="diceClear">Clear History</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOOL 3: COLOR PALETTE EXTRACTOR ===== -->
+  <section class="tool-panel" id="tool-colors">
+    <div class="tool-header">
+      <h1>🎨 Color Palette Extractor</h1>
+      <p>Upload an image to extract its dominant colors as a palette with hex codes.</p>
+    </div>
+    <div class="card">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-zone-icon">🖼️</div>
+        <div class="upload-zone-text">Drag & drop an image here, or <strong>click to browse</strong></div>
+        <div style="color:#4b5563;font-size:0.8rem;margin-top:4px">Supports JPG, PNG, WebP</div>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+      <div class="palette-preview" id="palettePreview">
+        <div class="palette-image-wrap">
+          <img id="previewImage" alt="Uploaded image">
+        </div>
+        <div class="card-title">🎨 Color Palette</div>
+        <div class="palette-swatches" id="paletteSwatches"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOOL 4: SVG TO PNG CONVERTER ===== -->
+  <section class="tool-panel" id="tool-svg">
+    <div class="tool-header">
+      <h1>🔷 SVG to PNG Converter</h1>
+      <p>Paste your SVG code or upload an .svg file, then download as PNG.</p>
+    </div>
+    <div class="card">
+      <div class="svg-editor-wrap">
+        <textarea class="svg-textarea" id="svgInput" placeholder='&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"&gt;&#10;  &lt;circle cx="50" cy="50" r="40" fill="#7c6cf0"/&gt;&#10;&lt;/svg&gt;' spellcheck="false"></textarea>
+        <div class="svg-upload-row">
+          <label>📁 Upload SVG<input type="file" id="svgFileInput" accept=".svg" style="display:none"></label>
+          <span style="color:#6b7280;font-size:0.85rem">or paste code above</span>
+        </div>
+        <div class="svg-actions">
+          <button class="btn btn-primary" id="svgRender">▶ Render Preview</button>
+          <button class="btn btn-success" id="svgDownload" disabled>⬇ Download PNG</button>
+          <button class="btn btn-secondary" id="svgClear">✕ Clear</button>
+        </div>
+      </div>
+      <div class="svg-preview-wrap" id="svgPreviewWrap">
+        <div class="card-title" style="margin-top:4px">👁️ Preview</div>
+        <div class="svg-preview-box" id="svgPreviewBox"></div>
+        <div class="svg-download-info">
+          <span id="svgSizeInfo">Render to see size info</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="https://wingster15.gumroad.com/" target="_blank" rel="noopener" class="footer-banner">
+      <span class="icon">🎨</span>
+      Get fantasy art assets at MythicMosaic Studio
+      <span style="font-size:0.8rem;opacity:0.8">→</span>
+    </a>
+    <div class="footer-sub">© 2026 Micro Tools — Free online tools for creatives &amp; TTRPG players</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg,type='info'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast show '+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.classList.remove('show')},2200);
+}
+
+// ===== NAVIGATION =====
+const navBtns=document.querySelectorAll('.nav-btn');
+const panels=document.querySelectorAll('.tool-panel');
+navBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    navBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tool=btn.dataset.tool;
+    panels.forEach(p=>{
+      p.classList.toggle('active',p.id==='tool-'+tool);
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ========================================
+// TOOL 1: FANTASY NAME GENERATOR
+// ========================================
+const nameData={
+  dragon:[
+    'Ignathrax','Vermithrax','Sulcragar','Frostmaw','Pyraxus','Saphirath',
+    'Drakonys','Aethonar','Baelgor','Cindrax','Volturis','Lyragar',
+    'Obsidius','Thundrax','Zephyror','Grimtalus','Nyxar','Solvarg',
+    'Emberclaw','Icespire','Venomfang','Shadowscale','Starflight','Mortarion',
+    'Ashvaldr','Brimstone','Coralys','Duskweaver','Furybrand','Glacius',
+    'Hollowtusk','Ironhide','Jadeclaw','Krakenthor','Lunarwing','Mistwalker',
+    'Nightshade','Onyxspine','Plaguefang','Quetzalor','Rustscale','Silversmoke',
+    'Thornback','Umbraclaw','Voidgaze','Wintersong','Xyphos','Ymirfang',
+    'Zarathrax','Flamebinder'
+  ],
+  elf:[
+    'Aelar','Elara','Finrod','Laeral','Thalion','Sylvis','Caelindor',
+    'Luthien','Eriandor','Nimloth','Orophin','Celebrian','Haldir','Arwenel',
+    'Belegorn','Caladwen','Daeron','Elanor','Faelivrin','Glorfindel',
+    'Idril','Legolas','Melian','Nimrodel','Orion','Rivendel','Silmarien',
+    'Tinuviel','Valandil','Windrider','Aerendyl','Briarthorn','Crystalweave',
+    'Dawnflower','Evenstar','Faewyn','Goldleaf','Hollowvale','Ithildin',
+    'Jadebough','Kestrel','Lunaris','Moonshadow','Nightbreeze','Orionis',
+    'Petalwhisper','Quicksilver','Rosethorn','Starlight','Talonmoor'
+  ],
+  dwarf:[
+    'Borinn','Thoradin','Durak','Grimnir','Helga','Bardin','Kazador',
+    'Mordekai','Brynhild','Torben','Uthar','Fjalar','Gimli','Hrogar',
+    'Ingrid','Jorunn','Kveldulf','Lofar','Magni','Njord','Odinel',
+    'Ragnar','Sif','Tryggvi','Ulric','Valdir','Yngvar','Zaradin',
+    'Anvilstrike','Battlehorn','Copperbeard','Deepdelve','Emberforge',
+    'Frostbeard','Granitehelm','Hammerfall','Ironmantle','Jadevein',
+    'Kragstone','Lodebrow','Mithrilfist','Norgrim','Obsidianshield',
+    'Pickmane','Quarryheart','Runeplate','Steelfist','Thunderbrew',
+    'Urdrung','Forgebreaker'
+  ],
+  tavern:[
+    'The Tipsy Dragon','The Salty Mermaid','The Wandering Fool','The Drunken Minotaur',
+    'The Rusty Anchor','The Leaky Cauldron','The Prancing Pony','The Lazy Giant',
+    'The Broken Mug','The Howling Wolf','The Golden Flask','The Silent Owl',
+    'The Rowdy Goat','The Silver Tankard','The Hairy Troll','The Copper Kettle',
+    'The Jolly Roger','The Crimson Barrel','The Stumbling Satyr','The Frosty Stein',
+    'The Battered Helm','The Groggy Griffin','The Tipsy Treant','The Goblet & Goblin',
+    'The Sloshed Sorcerer','The Mirthful Maiden','The Drunken Dwarf Inn',
+    'The Siren\'s Call','The Black Stag','The Velvet Rose','The Crooked Crossbow',
+    'The Dusty Lute','The Quivering Quill','The Rotten Grape','The Smoky Hearth',
+    'The Grumpy Golem','The Foaming Flagon','The Blushing Barmaid','The Cask & Crown',
+    'The Laughing Llama','The Wobbling Wizard','The Pickled Pixie','The Dragon\'s Breath',
+    'The Mellow Mead Hall','The Salty Sausage','The Hooting Owl','The Iron Kettle',
+    'The Shy Shieldmaiden','The Velvet Vulture','The Tipsy Tortoise'
+  ],
+  spell:[
+    'Arcanis Banishment','Frostbite Nova','Ember Storm','Shadow Bind','Thunder Pulse',
+    'Void Lance','Crystal Shard','Soul Drain','Flame Cascade','Gravity Well',
+    'Arcane Missile Storm','Blazing Vortex','Chronostasis','Dark Covenant',
+    'Eldritch Blast Wave','Frostgrave','Ghostflame','Hallowburst','Ionize',
+    'Jinx Chain','Kaleidoscope','Lunar Tide','Mind Spike','Nether Step',
+    'Oblivion Orb','Phantom Blade','Quake Slam','Runic Shackle','Serpent Bolt',
+    'Twilight Dome','Umbral Shroud','Venom Storm','Wild Surge','Xenocrystal',
+    'Yawning Void','Zenith Flash','Abyssal Howl','Brimstone Rain','Celestial Wrath',
+    'Dread Miasma','Ethereal Chains','Fate Twister','Glimmerdust','Hemorrhage',
+    'Inferno Ring','Jade Serpent','Karmic Bolt','Luminous Bind','Meteor Swarm'
+  ]
+};
+
+const nameCat=document.getElementById('nameCategory');
+const nameResults=document.getElementById('nameResults');
+const genBtn=document.getElementById('generateNames');
+const copyAllBtn=document.getElementById('copyAllNames');
+
+function generateNames(){
+  const cat=nameCat.value;
+  const pool=nameData[cat]||nameData.elf;
+  // Fisher-Yates shuffle and pick first 10
+  const shuffled=[...pool];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  const pick=shuffled.slice(0,10);
+  renderNames(pick);
+}
+
+function renderNames(names){
+  nameResults.innerHTML='';
+  names.forEach(n=>{
+    const div=document.createElement('div');
+    div.className='name-item';
+    div.innerHTML=`<span>${n}</span><button class="copy-btn" data-text="${n.replace(/"/g,'&quot;')}">📋</button>`;
+    nameResults.appendChild(div);
+  });
+  // Attach copy handlers
+  nameResults.querySelectorAll('.copy-btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const text=this.dataset.text;
+      navigator.clipboard.writeText(text).then(()=>{
+        this.textContent='✅';
+        this.classList.add('copied');
+        setTimeout(()=>{this.textContent='📋';this.classList.remove('copied');},1500);
+      }).catch(()=>{
+        // Fallback
+        const ta=document.createElement('textarea');
+        ta.value=text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.textContent='✅';
+        this.classList.add('copied');
+        setTimeout(()=>{this.textContent='📋';this.classList.remove('copied');},1500);
+      });
+    });
+  });
+}
+
+copyAllBtn.addEventListener('click',()=>{
+  const items=nameResults.querySelectorAll('.name-item span');
+  if(!items.length){showToast('No names to copy','error');return;}
+  const text=Array.from(items).map(s=>s.textContent).join('\n');
+  navigator.clipboard.writeText(text).then(()=>{
+    showToast('Copied all names!','success');
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied all names!','success');
+  });
+});
+
+genBtn.addEventListener('click',generateNames);
+// Generate on load
+generateNames();
+
+// ========================================
+// TOOL 2: RPG DICE ROLLER
+// ========================================
+const diceInput=document.getElementById('diceInput');
+const rollCustomBtn=document.getElementById('rollCustom');
+const diceResults=document.getElementById('diceResults');
+const diceHistoryToggle=document.getElementById('diceHistoryToggle');
+const diceHistoryEl=document.getElementById('diceHistory');
+const diceClearBtn=document.getElementById('diceClear');
+const diceHistoryToggleWrap=document.getElementById('diceHistoryToggleWrap');
+let diceHistory=[];
+
+function rollDice(notation){
+  const match=notation.match(/^(\d+)[dD](\d+)([+-]\d+)?$/);
+  if(!match)return null;
+  const count=parseInt(match[1]);
+  const sides=parseInt(match[2]);
+  const mod=match[3]?parseInt(match[3]):0;
+  if(count<1||count>100||sides<2||sides>1000)return null;
+  const rolls=[];
+  for(let i=0;i<count;i++){
+    rolls.push(Math.floor(Math.random()*sides)+1);
+  }
+  const total=rolls.reduce((a,b)=>a+b,0)+mod;
+  return {notation:notation.toLowerCase(),rolls,sides,mod,total};
+}
+
+function displayDiceResult(result){
+  const div=document.createElement('div');
+  div.className='dice-result-banner';
+  const indHtml=result.rolls.map((r,i)=>{
+    const cls=i===0?'dice-individual pop':'dice-individual';
+    return `<span class="${cls}" style="${i>0?'animation-delay:'+(i*0.06)+'s':''}">${r}</span>`;
+  }).join('');
+  const modStr=result.mod!==0?(result.mod>0?' + '+result.mod:' - '+Math.abs(result.mod)):'';
+  div.innerHTML=`
+    <div>
+      <div class="roll-label">${result.notation} ${modStr}</div>
+      <div class="dice-individuals">${indHtml}</div>
+    </div>
+    <div class="roll-total">${result.total}</div>
+  `;
+  diceResults.prepend(div);
+  // Keep only last 5 visible
+  while(diceResults.children.length>5){
+    diceResults.removeChild(diceResults.lastChild);
+  }
+}
+
+function addToHistory(result){
+  diceHistory.unshift(result);
+  if(diceHistory.length>50)diceHistory.pop();
+  updateHistoryUI();
+}
+
+function updateHistoryUI(){
+  if(diceHistory.length){
+    diceHistoryToggleWrap.style.display='block';
+    diceHistoryToggle.textContent='📜 History ('+diceHistory.length+')';
+  }else{
+    diceHistoryToggleWrap.style.display='none';
+  }
+  diceHistoryEl.innerHTML=diceHistory.map(r=>{
+    const modStr=r.mod!==0?(r.mod>0?' + '+r.mod:' - '+Math.abs(r.mod)):'';
+    return `<div class="dice-history-item"><span>${r.notation}${modStr}</span><span>→ ${r.total} (${r.rolls.join(', ')})</span></div>`;
+  }).join('');
+}
+
+function handleRoll(notation){
+  const result=rollDice(notation);
+  if(!result){
+    showToast('Invalid dice notation. Try e.g. 2d6+3','error');
+    return;
+  }
+  // Add rolling animation to the input or button
+  displayDiceResult(result);
+  addToHistory(result);
+}
+
+// Preset dice buttons
+document.querySelectorAll('.dice-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    const roll=this.dataset.roll;
+    // Shake animation
+    this.classList.add('rolling');
+    setTimeout(()=>this.classList.remove('rolling'),300);
+    handleRoll(roll);
+  });
+});
+
+// Custom roll
+rollCustomBtn.addEventListener('click',()=>{
+  const val=diceInput.value.trim();
+  if(!val){showToast('Enter a dice notation','error');return;}
+  handleRoll(val);
+});
+diceInput.addEventListener('keydown',e=>{if(e.key==='Enter')rollCustomBtn.click();});
+
+// History toggle
+diceHistoryToggle.addEventListener('click',()=>{
+  diceHistoryEl.classList.toggle('show');
+});
+diceClearBtn.addEventListener('click',()=>{
+  diceHistory=[];
+  updateHistoryUI();
+  diceHistoryEl.classList.remove('show');
+  diceResults.innerHTML='';
+  showToast('History cleared','info');
+});
+
+// ========================================
+// TOOL 3: COLOR PALETTE EXTRACTOR
+// ========================================
+const uploadZone=document.getElementById('uploadZone');
+const fileInput=document.getElementById('fileInput');
+const previewImage=document.getElementById('previewImage');
+const palettePreview=document.getElementById('palettePreview');
+const paletteSwatches=document.getElementById('paletteSwatches');
+
+uploadZone.addEventListener('click',()=>fileInput.click());
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('dragover');});
+uploadZone.addEventListener('dragleave',()=>{uploadZone.classList.remove('dragover');});
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  if(e.dataTransfer.files.length)processImage(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change',()=>{
+  if(fileInput.files.length)processImage(fileInput.files[0]);
+});
+
+function processImage(file){
+  if(!file.type.startsWith('image/')){showToast('Please select an image file','error');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      previewImage.src=e.target.result;
+      extractPalette(img);
+      palettePreview.classList.add('show');
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function extractPalette(img){
+  const canvas=document.createElement('canvas');
+  // Scale down for performance
+  const maxDim=300;
+  let w=img.width,h=img.height;
+  if(w>maxDim||h>maxDim){
+    const ratio=Math.min(maxDim/w,maxDim/h);
+    w=Math.round(w*ratio);
+    h=Math.round(h*ratio);
+  }
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(img,0,0,w,h);
+
+  const imageData=ctx.getImageData(0,0,w,h);
+  const pixels=imageData.data;
+
+  // Collect colors, skip transparent
+  const colorMap=new Map();
+  for(let i=0;i<pixels.length;i+=4){
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+    if(a<128)continue;
+    // Quantize to reduce noise
+    const q=16;
+    const key=Math.round(r/q)*q+','+Math.round(g/q)*q+','+Math.round(b/q)*q;
+    colorMap.set(key,(colorMap.get(key)||0)+1);
+  }
+
+  // Sort by frequency
+  const sorted=[...colorMap.entries()].sort((a,b)=>b[1]-a[1]);
+  const total=Math.max(1,sorted.reduce((sum,[_,c])=>sum+c,0));
+
+  // Pick top 8
+  const top=sorted.slice(0,8);
+  const colors=top.map(([key,count])=>{
+    const [r,g,b]=key.split(',').map(Number);
+    const hex='#'+[r,g,b].map(v=>Math.min(255,Math.max(0,v)).toString(16).padStart(2,'0')).join('');
+    const pct=Math.round((count/total)*100);
+    return {r,g,b,hex,pct};
+  });
+
+  renderPalette(colors);
+}
+
+function renderPalette(colors){
+  paletteSwatches.innerHTML='';
+  colors.forEach(c=>{
+    const swatch=document.createElement('div');
+    swatch.className='swatch';
+    swatch.innerHTML=`
+      <div class="swatch-color" style="background:${c.hex}"></div>
+      <div class="swatch-info">
+        <div class="swatch-hex">
+          ${c.hex}
+          <button class="copy-hex-btn" data-hex="${c.hex}">📋</button>
+        </div>
+        <div class="swatch-pct">${c.pct}% of image</div>
+      </div>
+    `;
+    paletteSwatches.appendChild(swatch);
+  });
+
+  // Copy hex handlers
+  paletteSwatches.querySelectorAll('.copy-hex-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      const hex=this.dataset.hex;
+      navigator.clipboard.writeText(hex).then(()=>{
+        this.textContent='✅';
+        setTimeout(()=>{this.textContent='📋';},1200);
+        showToast('Copied '+hex+'!','success');
+      }).catch(()=>{
+        const ta=document.createElement('textarea');
+        ta.value=hex;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.textContent='✅';
+        setTimeout(()=>{this.textContent='📋';},1200);
+        showToast('Copied '+hex+'!','success');
+      });
+    });
+  });
+}
+
+// ========================================
+// TOOL 4: SVG TO PNG CONVERTER
+// ========================================
+const svgInput=document.getElementById('svgInput');
+const svgFileInput=document.getElementById('svgFileInput');
+const svgRenderBtn=document.getElementById('svgRender');
+const svgDownloadBtn=document.getElementById('svgDownload');
+const svgClearBtn=document.getElementById('svgClear');
+const svgPreviewWrap=document.getElementById('svgPreviewWrap');
+const svgPreviewBox=document.getElementById('svgPreviewBox');
+const svgSizeInfo=document.getElementById('svgSizeInfo');
+let lastSvgBlobUrl=null;
+
+// Upload SVG file
+svgFileInput.addEventListener('change',()=>{
+  if(svgFileInput.files.length){
+    const file=svgFileInput.files[0];
+    const reader=new FileReader();
+    reader.onload=e=>{
+      svgInput.value=e.target.result;
+      renderSvg();
+    };
+    reader.readAsText(file);
+  }
+});
+
+// Render SVG
+svgRenderBtn.addEventListener('click',renderSvg);
+
+function renderSvg(){
+  const code=svgInput.value.trim();
+  if(!code){showToast('Paste SVG code or upload an .svg file','error');return;}
+  if(!code.includes('<svg')&&!code.includes('<SVG')){
+    showToast('No SVG content found','error');
+    return;
+  }
+
+  try{
+    svgPreviewBox.innerHTML=code;
+    const svgEl=svgPreviewBox.querySelector('svg');
+    if(!svgEl){showToast('No <svg> element found in your code','error');return;}
+    svgPreviewWrap.classList.add('show');
+
+    // Get dimensions
+    const viewBox=svgEl.getAttribute('viewBox')||'';
+    let w,h;
+    const vbMatch=viewBox.match(/\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+    if(vbMatch){
+      w=parseFloat(vbMatch[3]);
+      h=parseFloat(vbMatch[4]);
+    }else{
+      w=parseFloat(svgEl.getAttribute('width'))||300;
+      h=parseFloat(svgEl.getAttribute('height'))||200;
+    }
+    svgSizeInfo.textContent=`${Math.round(w)}×${Math.round(h)} px — Ready for download`;
+    svgDownloadBtn.disabled=false;
+    showToast('SVG rendered successfully!','success');
+  }catch(e){
+    showToast('Error rendering SVG: '+e.message,'error');
+    svgPreviewWrap.classList.remove('show');
+    svgDownloadBtn.disabled=true;
+  }
+}
+
+// Download PNG
+svgDownloadBtn.addEventListener('click',()=>{
+  const svgEl=svgPreviewBox.querySelector('svg');
+  if(!svgEl){showToast('No SVG rendered','error');return;}
+
+  // Get dimensions
+  const viewBox=svgEl.getAttribute('viewBox')||'';
+  let w,h;
+  const vbMatch=viewBox.match(/\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  if(vbMatch){
+    w=parseFloat(vbMatch[3]);
+    h=parseFloat(vbMatch[4]);
+  }else{
+    w=parseFloat(svgEl.getAttribute('width'))||300;
+    h=parseFloat(svgEl.getAttribute('height'))||200;
+  }
+
+  // Scale for nice output
+  const scale=2;
+  const canvas=document.createElement('canvas');
+  canvas.width=w*scale;
+  canvas.height=h*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+
+  // White background
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,w,h);
+
+  // Serialize SVG
+  const serializer=new XMLSerializer();
+  const svgStr=serializer.serializeToString(svgEl);
+  
+  // Namespace the SVG
+  const svgNs='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
+  const nsSvgStr=svgStr.replace(/^<svg\s*/i,svgNs+' ');
+
+  const blob=new Blob([nsSvgStr],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+
+  const img=new Image();
+  img.onload=function(){
+    ctx.drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);
+
+    // Convert to PNG blob
+    canvas.toBlob(function(pngBlob){
+      if(!pngBlob){showToast('Failed to generate PNG','error');return;}
+      const pngUrl=URL.createObjectURL(pngBlob);
+      const a=document.createElement('a');
+      a.href=pngUrl;
+      a.download='converted-image.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);
+      showToast('PNG downloaded!','success');
+    },'image/png');
+  };
+  img.onerror=function(){
+    showToast('Failed to render SVG to PNG — check for external resources','error');
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+});
+
+// Clear
+svgClearBtn.addEventListener('click',()=>{
+  svgInput.value='';
+  svgPreviewBox.innerHTML='';
+  svgPreviewWrap.classList.remove('show');
+  svgDownloadBtn.disabled=true;
+  svgSizeInfo.textContent='Render to see size info';
+  svgFileInput.value='';
+  showToast('Cleared','info');
+});
+
+// Keyboard shortcut: Ctrl+Enter to render
+svgInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))renderSvg();
+});
+
+})();
+</script>
+</body>
+</html>
